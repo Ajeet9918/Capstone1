@@ -1,0 +1,48 @@
+﻿# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.env
+.env*
+.DS_Store
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Backend build
+backend/dist/
+
+# Frontend caches
+.cache/
+
+# Temporary files
+tmp/
+temp/
+
+# Optional: lock files if you don't want to commit them
+package-lock.json
+pnpm-lock.yaml
+yarn.lock

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Dustbin — Sign In</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    html,
+    body {
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* Animated gradient orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbDrift 12s ease-in-out infinite alternate;
+    }
+
+    .orb1 {
+      width: 420px;
+      height: 420px;
+      background: rgba(0, 255, 136, 0.07);
+      top: -120px;
+      right: -80px;
+      animation-delay: 0s;
+    }
+
+    .orb2 {
+      width: 300px;
+      height: 300px;
+      background: rgba(0, 200, 100, 0.05);
+      bottom: -60px;
+      left: -60px;
+      animation-delay: 4s;
+    }
+
+    @keyframes orbDrift {
+      from {
+        transform: translate(0, 0) scale(1);
+      }
+
+      to {
+        transform: translate(40px, 30px) scale(1.1);
+      }
+    }
+
+    /* Auth layout — scrollable left column, no fixed height trap */
+    .auth-page {
+      min-height: 100vh;
+    }
+
+    .auth-left {
+      min-height: 100vh;
+      padding: 2.5rem 3rem;
+      /* Let content grow naturally — no overflow clip */
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* On short viewports the card should have breathing room */
+    @media (max-height: 700px) {
+      .auth-left {
+        padding: 1.5rem 2rem;
+        align-items: flex-start;
+        padding-top: 2rem;
+      }
+
+      .auth-card {
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .auth-left {
+        padding: 1.5rem 1rem;
+      }
+
+      .auth-card {
+        padding: 1.8rem 1.2rem;
+      }
+    }
+
+    /* Password toggle */
+    .password-wrap {
+      position: relative;
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1rem;
+      padding: 0;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .pw-toggle:hover {
+      color: var(--green);
+    }
+
+    /* Strength bar */
+    .strength-bar {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .strength-seg {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.3s;
+    }
+
+    /* Terms */
+    .terms-line {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 1rem;
+      line-height: 1.6;
+    }
+
+    .terms-line a {
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    /* Demo shortcut */
+    .demo-shortcut {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 255, 136, 0.06);
+      border: 1px dashed rgba(0, 255, 136, 0.25);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 1rem;
+      margin-bottom: 1.4rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .demo-shortcut strong {
+      color: var(--green);
+      cursor: pointer;
+    }
+
+    .demo-shortcut strong:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="particle-canvas"></canvas>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <!-- Toast -->
+  <div id="toast" role="alert">
+    <span class="toast-icon"></span>
+    <span class="toast-text"></span>
+  </div>
+
+  <div class="auth-page">
+
+    <!-- LEFT — Auth Form -->
+    <div class="auth-left">
+      <div class="auth-card">
+
+        <!-- Logo -->
+        <a href="#" class="auth-logo">
+          <span class="leaf">🌿</span>
+          <span><span style="color:var(--green)">Nova</span> Dustbin</span>
+        </a>
+
+        <!-- Tabs -->
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" id="tab-login" role="tab" aria-selected="true"
+            onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab" id="tab-signup" role="tab" aria-selected="false" onclick="switchTab('signup')">Create
+            Account</button>
+        </div>
+
+        <!-- ── LOGIN FORM ── -->
+        <div id="form-login">
+          <h2 class="auth-title">Welcome back 👋</h2>
+          <p class="auth-sub">Sign in to your Nova dashboard</p>
+
+          <!-- Demo shortcut -->
+          <div class="demo-shortcut">
+            <span>🚀</span>
+            <span>Try instantly: <strong id="demo-fill-btn">Use Demo Account</strong> — no signup needed</span>
+          </div>
+
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+            <div class="input-hint" id="login-email-hint"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" placeholder="Enter your password"
+                autocomplete="current-password" />
+              <button class="pw-toggle" type="button" onclick="togglePw('login-password', this)"
+                aria-label="Show password">👁</button>
+            </div>
+            <div class="input-hint" id="login-pw-hint"></div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" id="remember-me" /> Remember me
+            </label>
+            <a href="#" class="forgot-link" onclick="showForgot(); return false;">Forgot password?</a>
+          </div>
+
+          <button class="btn-login" id="login-btn" type="button" onclick="handleLogin()">
+            <span class="btn-text">Sign In</span>
+            <div class="spinner"></div>
+          </button>
+
+          <div class="divider">or continue with</div>
+
+          <div id="g_id_onload" data-client_id="YOUR_GOOGLE_CLIENT_ID_HERE" data-callback="handleGoogleCallback"
+            data-auto_prompt="false">
+          </div>
+          <div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_black"
+            data-text="continue_with" data-shape="pill" data-logo_alignment="left" data-width="340">
+          </div>
+
+          <p class="auth-footer-text">
+            Don't have an account? <a href="#" onclick="switchTab('signup'); return false;">Create one free →</a>
+          </p>
+        </div>
+
+        <!-- ── SIGNUP FORM ── -->
+        <div id="form-signup" style="display:none">
+          <h2 class="auth-title">Join Nova 🌱</h2>
+          <p class="auth-sub">Create your free account today</p>
+
+          <div class="form-group">
+            <label for="signup-name">Full Name</label>
+            <input type="text" id="signup-name" placeholder="Your name" autocomplete="name" />
+            <div class="input-hint" id="signup-name-hint"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="signup-email">Email Address</label>
+            <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email" />
+            <div class="input-hint" id="signup-email-hint"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="signup-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="signup-password" placeholder="Min 6 characters" autocomplete="new-password"
+                oninput="updateStrength(this.value)" />
+              <button class="pw-toggle" type="button" onclick="togglePw('signup-password', this)"
+                aria-label="Show password">👁</button>
+            </div>
+            <div class="strength-bar" id="strength-bar">
+              <div class="strength-seg" id="s1"></div>
+              <div class="strength-seg" id="s2"></div>
+              <div class="strength-seg" id="s3"></div>
+              <div class="strength-seg" id="s4"></div>
+            </div>
+            <div class="input-hint" id="signup-pw-hint"></div>
+          </div>
+
+          <button class="btn-login" id="signup-btn" type="button" onclick="handleSignup()">
+            <span class="btn-text">Create Account</span>
+            <div class="spinner"></div>
+          </button>
+
+          <div class="divider">or continue with</div>
+
+          <div id="g_id_onload" data-client_id="142997599007-09kdbl8a2nhcelpvaca1dunju3aa7tji.apps.googleusercontent.com" data-callback="handleGoogleCallback"
+            data-auto_prompt="false">
+          </div>
+          <div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_black"
+            data-text="continue_with" data-shape="pill" data-logo_alignment="left" data-width="340">
+          </div>
+
+          <p class="terms-line">By creating an account you agree to our <a href="#">Terms of Service</a> and <a
+              href="#">Privacy Policy</a></p>
+          <p class="auth-footer-text" style="margin-top:.8rem">Already have an account? <a href="#"
+              onclick="switchTab('login'); return false;">Sign in →</a></p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT — Feature showcase -->
+    <div class="auth-right">
+      <div style="position:relative;z-index:1;max-width:440px">
+        <h2 class="auth-right-title">The Future of <em>Waste</em> is<br />Already Here.</h2>
+        <p class="auth-right-sub">Nova Dustbin uses on-device AI to sort waste automatically — reducing contamination,
+          improving recycling rates, and giving you real-time insights.</p>
+
+        <ul class="auth-feature-list">
+          <li>
+            <div class="auth-feature-icon">🤖</div>
+            <div class="auth-feature-text">
+              <strong>97.3% AI Accuracy</strong>
+              <span>NovaCNN-v3.2 classifies plastic, organic, metal, paper & e-waste in under 200ms</span>
+            </div>
+          </li>
+          <li>
+            <div class="auth-feature-icon">📊</div>
+            <div class="auth-feature-text">
+              <strong>Live Analytics Dashboard</strong>
+              <span>Track fill levels, waste trends, and eco-scores in real-time from any device</span>
+            </div>
+          </li>
+          <li>
+            <div class="auth-feature-icon">🌍</div>
+            <div class="auth-feature-text">
+              <strong>Real Eco Impact</strong>
+              <span>Join 200K+ users who've helped sort 500 tons of waste and reduce CO₂ by 30%</span>
+            </div>
+          </li>
+          <li>
+            <div class="auth-feature-icon">🔔</div>
+            <div class="auth-feature-text">
+              <strong>Smart Alerts</strong>
+              <span>Get notified before bins overflow — mobile push, email, or SMS</span>
+            </div>
+          </li>
+        </ul>
+
+        <!-- Trust badges -->
+        <div style="display:flex;gap:1rem;margin-top:2.5rem;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--muted)">
+            <span style="color:var(--green)">✓</span> No credit card needed
+          </div>
+          <div style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--muted)">
+            <span style="color:var(--green)">✓</span> Free plan forever
+          </div>
+          <div style="display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--muted)">
+            <span style="color:var(--green)">✓</span> SOC 2 certified
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script>
+    /* ── Redirect if already logged in ── */
+    Auth.redirectIfLoggedIn();
+
+    /* ── Tab switcher ── */
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').style.display = isLogin ? '' : 'none';
+      document.getElementById('form-signup').style.display = isLogin ? 'none' : '';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+    }
+
+    /* ── Password visibility ── */
+    function togglePw(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁';
+    }
+
+    /* ── Password strength ── */
+    function updateStrength(pw) {
+      let score = 0;
+      if (pw.length >= 6) score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw) || /\d/.test(pw)) score++;
+      if (/[^a-zA-Z0-9]/.test(pw)) score++;
+      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#00ff88'];
+      for (let i = 1; i <= 4; i++) {
+        const seg = document.getElementById(`s${i}`);
+        seg.style.background = i <= score ? colors[score - 1] : 'rgba(255,255,255,0.08)';
+      }
+    }
+
+    /* ── Field validation helpers ── */
+    function setError(inputId, hintId, message) {
+      const inp = document.getElementById(inputId);
+      const hint = document.getElementById(hintId);
+      if (inp) inp.classList.add('error');
+      if (hint) { hint.textContent = message; hint.classList.add('show'); }
+    }
+    function clearError(inputId, hintId) {
+      const inp = document.getElementById(inputId);
+      const hint = document.getElementById(hintId);
+      if (inp) inp.classList.remove('error');
+      if (hint) hint.classList.remove('show');
+    }
+
+    /* ── Login Handler ── */
+    /* ── Login Handler ── */
+    async function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pw = document.getElementById('login-password').value;
+
+      clearError('login-email', 'login-email-hint');
+      clearError('login-password', 'login-pw-hint');
+
+      if (!Auth.validateEmail(email)) {
+        setError('login-email', 'login-email-hint', 'Please enter a valid email address.');
+        return;
+      }
+      if (!pw) {
+        setError('login-password', 'login-pw-hint', 'Password is required.');
+        return;
+      }
+
+      const btn = document.getElementById('login-btn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      const result = await Auth.login(email, pw);
+      btn.classList.remove('loading');
+      btn.disabled = false;
+
+      console.log('Login result:', result);
+
+      if (result.success) {
+        showToast(`Welcome back, ${result.user.name}! 🌿`, 'success');
+        setTimeout(() => { window.location.href = 'home.html'; }, 800);
+      } else {
+        showToast(result.message || 'Login failed', 'error');
+        setError('login-password', 'login-pw-hint', result.message);
+      }
+    }
+
+    /* ── Signup Handler ── */
+    /* ── Signup Handler ── */
+    async function handleSignup() {
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const pw = document.getElementById('signup-password').value;
+      let valid = true;
+
+      clearError('signup-name', 'signup-name-hint');
+      clearError('signup-email', 'signup-email-hint');
+      clearError('signup-password', 'signup-pw-hint');
+
+      if (name.length < 2) {
+        setError('signup-name', 'signup-name-hint', 'Name must be at least 2 characters.'); valid = false;
+      }
+      if (!Auth.validateEmail(email)) {
+        setError('signup-email', 'signup-email-hint', 'Please enter a valid email address.'); valid = false;
+      }
+      if (!Auth.validatePassword(pw)) {
+        setError('signup-password', 'signup-pw-hint', 'Password must be at least 6 characters.'); valid = false;
+      }
+      if (!valid) return;
+
+      const btn = document.getElementById('signup-btn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      const result = await Auth.signup(name, email, pw);
+      btn.classList.remove('loading');
+      btn.disabled = false;
+
+      console.log('Signup result:', result);
+
+      if (result.success) {
+        showToast(`Welcome, ${result.user.name}! Account created 🌱`, 'success');
+        setTimeout(() => { window.location.href = 'home.html'; }, 800);
+      } else {
+        showToast(result.message || 'Signup failed', 'error');
+        setError('signup-email', 'signup-email-hint', result.message);
+      }
+    }
+
+    /* ── Google (UI only) ── */
+    function handleGoogleLogin() {
+      showToast('Google login is a UI demo — use email/password or demo account.', 'info', 4000);
+    }
+
+    /* ── Forgot password (UI only) ── */
+    function showForgot() {
+      showToast('Password reset link sent! (Demo — check demo@nova.ai / demo1234)', 'info', 4000);
+    }
+
+    /* ── Demo fill ── */
+    document.getElementById('demo-fill-btn')?.addEventListener('click', () => {
+      document.getElementById('login-email').value = 'demo@nova.ai';
+      document.getElementById('login-password').value = 'demo1234';
+      showToast('Demo credentials filled — click Sign In!', 'success', 2500);
+    });
+
+    /* ── Enter key submit ── */
+    ['login-email', 'login-password'].forEach(id => {
+      document.getElementById(id)?.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+    });
+    ['signup-name', 'signup-email', 'signup-password'].forEach(id => {
+      document.getElementById(id)?.addEventListener('keydown', e => { if (e.key === 'Enter') handleSignup(); });
+    });
+
+    async function handleGoogleCallback(response) {
+      console.log('Google token received');
+
+      const btn = document.getElementById('login-btn');
+
+      try {
+        showToast('Signing in with Google...', 'success', 2000);
+
+        const res = await fetch('http://localhost:5000/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: response.credential })
+        });
+
+        const data = await res.json();
+        console.log('Google login result:', data);
+
+        if (data.success) {
+          // Save session same way as normal login
+          localStorage.setItem('nova_session', JSON.stringify(data.user));
+          localStorage.setItem('nova_token', data.token);
+
+          showToast(`Welcome, ${data.user.name}! 🌿`, 'success');
+          setTimeout(() => { window.location.href = 'home.html'; }, 800);
+        } else {
+          showToast(data.message || 'Google login failed', 'error');
+        }
+      } catch (err) {
+        console.error('Google login error:', err);
+        showToast('Google login failed. Try email/password.', 'error');
+      }
+    }
+
+    // ── Remove old Google handler (replace it) ──
+    function handleGoogleLogin() {
+      showToast('Use the Google button above to sign in with Google.', 'info', 3000);
+    }
+  </script>
+</body>
+
+</html>

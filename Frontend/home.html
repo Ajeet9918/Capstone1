@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nova Dustbin — Smart Waste. Smarter Future.</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    /* ── User dropdown ── */
+    .user-dropdown-wrap { position: relative; }
+    .user-dropdown {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      background: rgba(14,21,17,0.97);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 0.5rem;
+      min-width: 200px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      backdrop-filter: blur(16px);
+      display: none;
+      z-index: 300;
+      animation: fadeInUp 0.2s ease;
+    }
+    .user-dropdown.open { display: block; }
+    .dropdown-header {
+      padding: 0.7rem 0.8rem 0.8rem;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 0.4rem;
+    }
+    .dropdown-name { font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; }
+    .dropdown-email { font-size: 0.72rem; color: var(--muted); }
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-body);
+    }
+    .dropdown-item:hover { background: var(--green-dim); color: var(--green); }
+    .dropdown-item.danger:hover { background: rgba(255,68,85,0.08); color: var(--danger); }
+
+    /* ── Hero badge ── */
+    .hero-badge .dot { display: inline-block; }
+
+    /* ── Pricing btn ── */
+    .btn-price { font-family: var(--font-display); }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<!-- Toast -->
+<div id="toast" role="alert">
+  <span class="toast-icon"></span>
+  <span class="toast-text"></span>
+</div>
+
+<!-- ══ NAVBAR ══ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <span class="leaf">🌿</span>
+    <span><span class="brand-green">Nova</span></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <!-- User avatar + dropdown -->
+    <div class="user-dropdown-wrap" id="user-dropdown-wrap">
+      <div class="nav-user" id="nav-user-trigger">
+        <div class="nav-avatar" id="nav-avatar">👤</div>
+        <span id="nav-user-name" style="font-size:.82rem;color:var(--muted)">User</span>
+        <span style="color:var(--muted);font-size:.7rem">▾</span>
+      </div>
+      <div class="user-dropdown" id="user-dropdown">
+        <div class="dropdown-header">
+          <div class="dropdown-name" id="dd-name">-</div>
+          <div class="dropdown-email" id="dd-email">-</div>
+        </div>
+        <a href="#" class="dropdown-item">👤 My Profile</a>
+        <a href="#dashboard" class="dropdown-item">📊 Dashboard</a>
+        <a href="#" class="dropdown-item">⚙️ Settings</a>
+        <hr style="border-color:var(--card-border);margin:.4rem 0"/>
+        <button class="dropdown-item danger" id="logout-btn">🚪 Sign Out</button>
+      </div>
+    </div>
+    <a href="#pricing" class="nav-cta">Get Nova</a>
+  </div>
+
+  <!-- Hamburger -->
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <span class="close-menu" id="closeMenu">✕</span>
+  <a href="#hero"          class="mm-link">Home</a>
+  <a href="#how"           class="mm-link">How It Works</a>
+  <a href="#features"      class="mm-link">Features</a>
+  <a href="#dashboard"     class="mm-link">Dashboard</a>
+  <a href="#pricing"       class="mm-link">Pricing</a>
+  <a href="#testimonials"  class="mm-link">Reviews</a>
+  <button class="btn-ghost" id="mobile-logout">🚪 Sign Out</button>
+</div>
+
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-text fade-up">
+      <div class="hero-badge">
+        <span class="dot blink" style="width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block"></span>
+        AI-Powered Waste Intelligence
+      </div>
+      <h1 class="hero-h1">Smart Waste.<br><em>Smarter Future.</em></h1>
+      <p class="hero-sub">Nova Dustbin uses computer vision and machine learning to automatically identify, classify, and sort waste — making cities cleaner, smarter, and more sustainable.</p>
+      <div class="hero-btns">
+        <a href="#features" class="btn-primary">⚡ Explore Features</a>
+        <a href="#demo"     class="btn-secondary">▶ Live Demo</a>
+      </div>
+    </div>
+
+    <div class="hero-visual fade-up fade-delay-2">
+      <div class="bin-wrap">
+        <div class="orbit orbit1"><div class="orbit-dot"></div></div>
+        <div class="orbit orbit2"><div class="orbit-dot" style="top:auto;bottom:-3.5px"></div></div>
+        <svg width="210" height="250" viewBox="0 0 210 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="32" y="22" width="146" height="19" rx="9.5" fill="rgba(0,255,136,0.12)" stroke="#00ff88" stroke-width="1.5"/>
+          <rect x="83" y="9"  width="44"  height="15" rx="7.5" fill="rgba(0,255,136,0.09)" stroke="#00ff88" stroke-width="1.5"/>
+          <rect x="40" y="41" width="130" height="175" rx="17" fill="rgba(0,255,136,0.035)" stroke="rgba(0,255,136,0.28)" stroke-width="1.5"/>
+          <line x1="58" y1="68"  x2="152" y2="68"  stroke="rgba(0,255,136,0.13)" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="58" y1="88"  x2="152" y2="88"  stroke="rgba(0,255,136,0.09)" stroke-width="1" stroke-dasharray="4,4"/>
+          <line x1="58" y1="108" x2="152" y2="108" stroke="rgba(0,255,136,0.06)" stroke-width="1" stroke-dasharray="4,4"/>
+          <circle cx="105" cy="125" r="30" fill="rgba(0,255,136,0.05)" stroke="rgba(0,255,136,0.38)" stroke-width="1.5"/>
+          <circle cx="105" cy="125" r="19" fill="rgba(0,255,136,0.09)" stroke="rgba(0,255,136,0.55)" stroke-width="1.5"/>
+          <circle cx="105" cy="125" r="8.5" fill="rgba(0,255,136,0.38)"/>
+          <circle cx="109" cy="121" r="3.2" fill="rgba(255,255,255,0.58)"/>
+          <rect x="52" y="100" width="106" height="2" rx="1" fill="url(#sg)" opacity="0.85">
+            <animateTransform attributeName="transform" type="translate" values="0,0;0,52;0,0" dur="2.2s" repeatCount="indefinite"/>
+          </rect>
+          <path d="M52 58 L52 47 L63 47" stroke="#00ff88" stroke-width="1.5" fill="none" opacity="0.55"/>
+          <path d="M158 58 L158 47 L147 47" stroke="#00ff88" stroke-width="1.5" fill="none" opacity="0.55"/>
+          <path d="M52 200 L52 211 L63 211" stroke="#00ff88" stroke-width="1.5" fill="none" opacity="0.55"/>
+          <path d="M158 200 L158 211 L147 211" stroke="#00ff88" stroke-width="1.5" fill="none" opacity="0.55"/>
+          <rect x="172" y="62" width="8" height="124" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+          <rect x="172" y="114" width="8" height="72"  rx="4" fill="url(#fg)"/>
+          <circle cx="65"  cy="218" r="8.5" fill="rgba(0,255,136,0.09)" stroke="rgba(0,255,136,0.28)" stroke-width="1.5"/>
+          <circle cx="145" cy="218" r="8.5" fill="rgba(0,255,136,0.09)" stroke="rgba(0,255,136,0.28)" stroke-width="1.5"/>
+          <defs>
+            <linearGradient id="sg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%"   stop-color="rgba(0,255,136,0)"/>
+              <stop offset="50%"  stop-color="rgba(0,255,136,0.85)"/>
+              <stop offset="100%" stop-color="rgba(0,255,136,0)"/>
+            </linearGradient>
+            <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#00ff88"/>
+              <stop offset="100%" stop-color="#006633"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="bin-glow"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="how">
+  <div style="max-width:1100px;margin:0 auto">
+    <span class="section-label fade-up">Process</span>
+    <h2 class="section-title fade-up">How Nova Works</h2>
+    <p class="section-sub fade-up">Four seamless steps powered by edge AI and cloud analytics</p>
+    <div class="steps-grid">
+      <div class="step-card fade-up">
+        <div class="step-num">01</div>
+        <span class="step-icon">👁️</span>
+        <h3>Detect</h3>
+        <p>An embedded camera scans items as they're deposited using real-time computer vision at the edge</p>
+      </div>
+      <div class="step-card fade-up fade-delay-1">
+        <div class="step-num">02</div>
+        <span class="step-icon">🧠</span>
+        <h3>Classify</h3>
+        <p>Our AI model identifies waste type — plastic, organic, metal, paper, or e-waste — with 97.3% accuracy</p>
+      </div>
+      <div class="step-card fade-up fade-delay-2">
+        <div class="step-num">03</div>
+        <span class="step-icon">⚙️</span>
+        <h3>Sort</h3>
+        <p>Mechanical actuators automatically route waste to the correct compartment in milliseconds</p>
+      </div>
+      <div class="step-card fade-up fade-delay-3">
+        <div class="step-num">04</div>
+        <span class="step-icon">📊</span>
+        <h3>Report</h3>
+        <p>Data syncs to the cloud dashboard in real-time — fill alerts, usage analytics, and eco-impact metrics</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FEATURES ══ -->
+<section id="features">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="center">
+      <span class="section-label fade-up">Capabilities</span>
+      <h2 class="section-title fade-up">Packed with Intelligence</h2>
+      <p class="section-sub fade-up">Everything you need for intelligent waste management — in one elegant device</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card fade-up">
+        <div class="feat-icon">🤖</div>
+        <h3>AI Waste Detection</h3>
+        <p>Custom-trained CNN classifies 50+ material subtypes with 97.3% accuracy in under 200ms</p>
+      </div>
+      <div class="feat-card fade-up fade-delay-1">
+        <div class="feat-icon">📶</div>
+        <h3>Real-time Fill Level</h3>
+        <p>Ultrasonic sensors monitor fill levels across all compartments and push alerts before overflow</p>
+      </div>
+      <div class="feat-card fade-up fade-delay-2">
+        <div class="feat-icon">🔔</div>
+        <h3>Mobile Alerts</h3>
+        <p>Push notifications for full bins, collection schedules, and anomaly detection — iOS and Android</p>
+      </div>
+      <div class="feat-card fade-up fade-delay-3">
+        <div class="feat-icon">🌱</div>
+        <h3>Eco Score</h3>
+        <p>Daily eco-scores gamify sustainable disposal habits and track your environmental impact over time</p>
+      </div>
+      <div class="feat-card fade-up fade-delay-2">
+        <div class="feat-icon">📈</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Rich visual analytics: waste trends, peak disposal times, category breakdowns, fleet management</p>
+      </div>
+      <div class="feat-card fade-up fade-delay-3">
+        <div class="feat-icon">🏙️</div>
+        <h3>Smart City Integration</h3>
+        <p>Open REST API and MQTT support for seamless integration with smart city platforms and municipal systems</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ LIVE DASHBOARD ══ -->
+<section id="dashboard">
+  <div class="dash-inner" style="max-width:1100px;margin:0 auto">
+    <div class="center" style="margin-bottom:2.5rem">
+      <span class="section-label fade-up">Live Preview</span>
+      <h2 class="section-title fade-up">Dashboard in Action</h2>
+      <p class="section-sub fade-up" style="margin:0 auto">Real-time data from a Nova bin in Mumbai's Bandra district</p>
+    </div>
+    <div class="dash-ui fade-up">
+      <div class="dash-header">
+        <div class="dash-title"><div class="live-dot blink"></div> Nova Command Center</div>
+        <div class="dash-time" id="dash-time">Loading…</div>
+      </div>
+      <div class="dash-grid">
+
+        <!-- Pie Chart -->
+        <div class="dash-card">
+          <div class="dash-card-title">♻️ Waste Composition</div>
+          <div class="chart-wrap"><canvas id="wasteChart"></canvas></div>
+        </div>
+
+        <!-- Fill Levels -->
+        <div class="dash-card">
+          <div class="dash-card-title">📊 Fill Levels</div>
+          <div class="fill-bars">
+            <div class="fill-item">
+              <label><span>🔵 Plastic</span><span>72%</span></label>
+              <div class="fill-bar"><div class="fill-bar-inner plastic" style="width:0%" data-width="72%"></div></div>
+            </div>
+            <div class="fill-item">
+              <label><span>🟢 Organic</span><span>45%</span></label>
+              <div class="fill-bar"><div class="fill-bar-inner organic" style="width:0%" data-width="45%"></div></div>
+            </div>
+            <div class="fill-item">
+              <label><span>🟡 Metal</span><span>88%</span></label>
+              <div class="fill-bar"><div class="fill-bar-inner metal" style="width:0%" data-width="88%"></div></div>
+            </div>
+            <div class="fill-item">
+              <label><span>🟣 Paper</span><span>33%</span></label>
+              <div class="fill-bar"><div class="fill-bar-inner paper" style="width:0%" data-width="33%"></div></div>
+            </div>
+            <div class="fill-item">
+              <label><span>🔴 E-Waste</span><span>21%</span></label>
+              <div class="fill-bar"><div class="fill-bar-inner ewaste" style="width:0%" data-width="21%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats + Activity -->
+        <div class="dash-card">
+          <div class="dash-card-title">⚡ Today's Stats</div>
+          <div class="stat-grid" style="margin-bottom:1rem">
+            <div class="stat-box"><div class="val">148</div><div class="lbl">Items Sorted</div></div>
+            <div class="stat-box"><div class="val">4.2 kg</div><div class="lbl">Total Weight</div></div>
+            <div class="stat-box"><div class="val">97%</div><div class="lbl">AI Accuracy</div></div>
+            <div class="stat-box"><div class="val">A+</div><div class="lbl">Eco Score</div></div>
+          </div>
+          <div class="dash-card-title" style="margin-top:.5rem">🕐 Last Activity</div>
+          <div class="activity">
+            <div class="act-item">
+              <div class="act-icon" style="background:rgba(59,130,246,0.18)">🔵</div>
+              <div class="act-text"><strong>Plastic bottle</strong> detected</div>
+              <div class="act-time">2m ago</div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon" style="background:rgba(34,197,94,0.18)">🟢</div>
+              <div class="act-text"><strong>Food waste</strong> classified</div>
+              <div class="act-time">5m ago</div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon" style="background:rgba(239,68,68,0.18)">🔴</div>
+              <div class="act-text"><strong>Circuit board</strong> detected</div>
+              <div class="act-time">11m ago</div>
+            </div>
+            <div class="act-item">
+              <div class="act-icon" style="background:rgba(245,158,11,0.18)">🟡</div>
+              <div class="act-text"><strong>Aluminium can</strong> sorted</div>
+              <div class="act-time">18m ago</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ AI DEMO ══ -->
+<section id="demo">
+  <div class="demo-inner">
+    <span class="section-label fade-up">Try It</span>
+    <h2 class="section-title fade-up">AI Waste Classifier Demo</h2>
+    <p style="color:var(--muted);font-size:.95rem;margin-bottom:1.5rem" class="fade-up">Select a sample to see Nova's AI classify waste in real-time</p>
+
+    <div class="demo-samples fade-up">
+      <button class="sample-btn" data-type="plastic" data-conf="96.8" data-tags="PET Plastic,Recyclable,Bottle">🍼 Plastic Bottle</button>
+      <button class="sample-btn" data-type="organic" data-conf="94.2" data-tags="Food Waste,Compostable,Vegetable">🍌 Organic Waste</button>
+      <button class="sample-btn" data-type="metal"   data-conf="98.1" data-tags="Aluminium,Recyclable,Can">🥫 Metal Can</button>
+      <button class="sample-btn" data-type="paper"   data-conf="91.5" data-tags="Cardboard,Recyclable,Packaging">📦 Cardboard</button>
+      <button class="sample-btn" data-type="ewaste"  data-conf="93.7" data-tags="Circuit Board,Hazardous,Electronic">💻 E-Waste</button>
+    </div>
+
+    <div class="upload-box fade-up" id="upload-box">
+      <div class="upload-icon" id="upload-icon">📂</div>
+      <h3 id="upload-title">Select a sample above or drop an image here</h3>
+      <p id="upload-sub">Supports JPG, PNG, WEBP — AI analysis in under 200ms</p>
+    </div>
+
+    <div class="result-box" id="result-box">
+      <div class="result-header">
+        <div class="result-badge" id="result-badge">CLASSIFIED</div>
+        <div class="result-label" id="result-label">—</div>
+      </div>
+      <div class="conf-bar-wrap">
+        <div class="conf-label"><span>Confidence Score</span><span id="conf-pct">0%</span></div>
+        <div class="conf-bar"><div class="conf-fill" id="conf-fill" style="width:0%"></div></div>
+      </div>
+      <p style="color:var(--muted);font-size:.8rem;margin-bottom:.9rem">Detected properties:</p>
+      <div class="result-tags" id="result-tags"></div>
+      <p style="color:var(--muted);font-size:.73rem;margin-top:1.1rem">
+        ⚡ Analysis completed in <strong style="color:var(--green)" id="analysis-time">—</strong> ms
+        · Model: NovaCNN-v3.2
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ ECO STATS ══ -->
+<section id="stats">
+  <div style="max-width:1000px;margin:0 auto;text-align:center">
+    <span class="section-label fade-up">Impact</span>
+    <h2 class="section-title fade-up">Real-World Eco Impact</h2>
+    <p class="section-sub fade-up" style="margin:0 auto">Nova is already making a measurable difference across cities worldwide</p>
+    <div class="stats-grid">
+      <div class="stat-item fade-up">
+        <div style="font-size:1.7rem;margin-bottom:.4rem">🗑️</div>
+        <div class="stat-num" data-target="10000">0</div>
+        <div class="stat-lbl">Bins Deployed</div>
+      </div>
+      <div class="stat-item fade-up fade-delay-1">
+        <div style="font-size:1.7rem;margin-bottom:.4rem">⚖️</div>
+        <div class="stat-num" data-target="500">0</div>
+        <div class="stat-lbl">Tons Waste Sorted</div>
+      </div>
+      <div class="stat-item fade-up fade-delay-2">
+        <div style="font-size:1.7rem;margin-bottom:.4rem">👥</div>
+        <div class="stat-num" data-target="200000">0</div>
+        <div class="stat-lbl">Active Users</div>
+      </div>
+      <div class="stat-item fade-up fade-delay-3">
+        <div style="font-size:1.7rem;margin-bottom:.4rem">🌍</div>
+        <div class="stat-num" data-target="30" data-suffix="%">0</div>
+        <div class="stat-lbl">CO₂ Reduction</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ PRICING ══ -->
+<section id="pricing">
+  <div style="max-width:1000px;margin:0 auto">
+    <div class="center">
+      <span class="section-label fade-up">Plans</span>
+      <h2 class="section-title fade-up">Simple, Transparent Pricing</h2>
+      <p class="section-sub fade-up" style="margin:0 auto">One-time device cost includes 1-year cloud plan. No hidden fees.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card fade-up">
+        <div class="price-plan">Home</div>
+        <div class="price-val">₹4,999</div>
+        <div class="price-period">one-time + ₹299/mo cloud</div>
+        <ul class="price-features">
+          <li>AI Waste Classification</li>
+          <li>2-compartment sorting</li>
+          <li>Fill level alerts</li>
+          <li>Mobile app access</li>
+          <li>Basic analytics</li>
+          <li class="no">Fleet management</li>
+          <li class="no">API access</li>
+        </ul>
+        <button class="btn-price" onclick="showToast('Starting your Home plan! 🏠','success')">Get Started</button>
+      </div>
+      <div class="price-card featured fade-up fade-delay-1">
+        <div class="price-plan">Office</div>
+        <div class="price-val featured-val">₹12,999</div>
+        <div class="price-period">one-time + ₹799/mo cloud</div>
+        <ul class="price-features">
+          <li>AI Waste Classification</li>
+          <li>5-compartment sorting</li>
+          <li>Fill level alerts</li>
+          <li>Mobile app access</li>
+          <li>Advanced analytics</li>
+          <li>Fleet management (10 bins)</li>
+          <li>REST API access</li>
+        </ul>
+        <button class="btn-price featured-btn" onclick="showToast('Office plan selected! 🏢','success')">Get Started</button>
+      </div>
+      <div class="price-card fade-up fade-delay-2">
+        <div class="price-plan">Smart City</div>
+        <div class="price-val">Custom</div>
+        <div class="price-period">volume pricing available</div>
+        <ul class="price-features">
+          <li>AI Waste Classification</li>
+          <li>Multi-compartment sorting</li>
+          <li>Fill level alerts</li>
+          <li>Mobile app access</li>
+          <li>Enterprise analytics</li>
+          <li>Unlimited fleet management</li>
+          <li>Full API + MQTT + Smart City</li>
+        </ul>
+        <button class="btn-price" onclick="showToast('Our sales team will contact you! 🏙️','success')">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ TESTIMONIALS ══ -->
+<section id="testimonials">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="center">
+      <span class="section-label fade-up">Reviews</span>
+      <h2 class="section-title fade-up">Loved by Users</h2>
+      <p class="section-sub fade-up" style="margin:0 auto">From households to city municipalities — Nova is changing how people think about waste</p>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card fade-up">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"We installed 200 Nova bins across our campus. Contamination rates dropped by 64% in just 3 months. The analytics dashboard is phenomenal — our sustainability team loves it."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">👩</div>
+          <div><div class="testi-name">Priya Mehta</div><div class="testi-role">Head of Sustainability, TechCorp India</div></div>
+        </div>
+      </div>
+      <div class="testi-card fade-up fade-delay-1">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"The AI classification is genuinely impressive. My kids find it fun — they try to 'beat' the scanner. We've become so much more mindful about what we throw away."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">👨</div>
+          <div><div class="testi-name">Arjun Sharma</div><div class="testi-role">Home User, Bengaluru</div></div>
+        </div>
+      </div>
+      <div class="testi-card fade-up fade-delay-2">
+        <div class="testi-stars">★★★★☆</div>
+        <p class="testi-quote">"We piloted 500 units across Chennai's T. Nagar district. Collection efficiency improved by 40% and we've reduced truck routes significantly. Nova pays for itself within a year."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">🧑</div>
+          <div><div class="testi-name">Commissioner V. Rajan</div><div class="testi-role">Municipal Commissioner, Chennai</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo" style="display:inline-flex;margin-bottom:.5rem">
+          <span class="leaf">🌿</span>
+          <span><span class="brand-green">Nova</span> Dustbin</span>
+        </a>
+        <p>Revolutionizing Waste Management through AI, one bin at a time.</p>
+        <div class="footer-social">
+          <a class="social-btn" href="#" aria-label="Twitter">𝕏</a>
+          <a class="social-btn" href="#" aria-label="LinkedIn">in</a>
+          <a class="social-btn" href="#" aria-label="Instagram">◎</a>
+          <a class="social-btn" href="#" aria-label="YouTube">▶</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#demo">AI Demo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Partners</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Contact Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 Nova Dustbin Technologies Pvt. Ltd. All rights reserved.</p>
+      <div class="footer-tagline">🌿 Revolutionizing Waste Management</div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- Scripts -->
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  /* ── Auth guard — runs before anything ── */
+  if (!Auth.requireAuth()) { /* redirected */ }
+
+  /* ── Populate user info ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    const session = Auth.getSession();
+    if (session) {
+      document.getElementById('nav-user-name').textContent = session.name.split(' ')[0];
+      document.getElementById('nav-avatar').textContent    = session.avatar || '👤';
+      document.getElementById('dd-name').textContent       = session.name;
+      document.getElementById('dd-email').textContent      = session.email;
+
+      showToast(`Welcome back, ${session.name.split(' ')[0]}! 🌿`, 'success', 3000);
+    }
+
+    /* Dropdown toggle */
+    const trigger  = document.getElementById('nav-user-trigger');
+    const dropdown = document.getElementById('user-dropdown');
+    trigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', () => dropdown?.classList.remove('open'));
+
+    /* Logout buttons */
+    document.getElementById('logout-btn')?.addEventListener('click', () => Auth.logout());
+    document.getElementById('mobile-logout')?.addEventListener('click', () => Auth.logout());
+  });
+</script>
+</body>
+</html>
