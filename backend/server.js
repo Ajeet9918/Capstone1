@@ -34,8 +34,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 // Routes
-app.use('/api/auth', require('./routes/auth.routes'));
-app.use('/api/bins', require('./routes/bins.routes'));
+app.use('/api/auth',  require('./routes/auth.routes'));
+app.use('/api/bins',  require('./routes/bins.routes'));
+app.use('/api/admin', require('./routes/admin.routes'));
 
 // Health check
 app.get('/', (req, res) => res.json({ message: '🌿 Nova Dustbin API is running!' }));

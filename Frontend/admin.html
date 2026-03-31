@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nova Admin Panel</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    .admin-layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: rgba(10,15,13,0.95);
+      border-right: 1px solid var(--card-border);
+      padding: 1.5rem 1rem;
+      position: fixed; top: 0; left: 0;
+      height: 100vh; z-index: 100;
+      display: flex; flex-direction: column;
+      backdrop-filter: blur(20px);
+    }
+    .sidebar-logo {
+      font-family: var(--font-display);
+      font-size: 1.2rem; font-weight: 800;
+      color: var(--white); margin-bottom: 0.3rem;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .admin-badge {
+      background: var(--green); color: #000;
+      font-size: 0.6rem; font-weight: 800;
+      padding: 0.15rem 0.5rem; border-radius: 50px;
+      letter-spacing: 1px;
+    }
+    .sidebar-user {
+      background: var(--green-dim);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 0.8rem; margin: 1rem 0;
+      font-size: 0.8rem;
+    }
+    .sidebar-user-name { font-family: var(--font-display); font-weight: 700; font-size: 0.88rem; }
+    .sidebar-user-role { color: var(--green); font-size: 0.7rem; font-weight: 600; }
+    .sidebar-nav { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
+    .sidebar-nav li a, .sidebar-nav li button {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.7rem 0.9rem; border-radius: var(--radius-sm);
+      color: var(--muted); font-size: 0.85rem; font-weight: 500;
+      text-decoration: none; transition: var(--transition);
+      background: none; border: none; width: 100%;
+      cursor: pointer; font-family: var(--font-body);
+      text-align: left;
+    }
+    .sidebar-nav li a:hover, .sidebar-nav li button:hover { background: var(--green-dim); color: var(--green); }
+    .sidebar-nav li.active a { background: var(--green-dim); color: var(--green); border-left: 2px solid var(--green); }
+    .sidebar-logout { margin-top: auto; }
+    .sidebar-logout button {
+      width: 100%; display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.7rem 0.9rem; border-radius: var(--radius-sm);
+      background: rgba(255,68,85,0.08); border: 1px solid rgba(255,68,85,0.15);
+      color: var(--danger); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition); font-family: var(--font-body);
+    }
+    .sidebar-logout button:hover { background: rgba(255,68,85,0.15); }
+
+    /* Main content */
+    .admin-main {
+      margin-left: 240px; flex: 1;
+      padding: 2rem; min-height: 100vh;
+    }
+    .admin-topbar {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .admin-topbar h1 {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 800;
+    }
+    .admin-topbar span { color: var(--muted); font-size: 0.85rem; }
+
+    /* Stat cards */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2rem; margin-bottom: 2rem;
+    }
+    .admin-stat-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 1.4rem; transition: var(--transition);
+    }
+    .admin-stat-card:hover { border-color: var(--green); transform: translateY(-2px); }
+    .admin-stat-icon { font-size: 1.5rem; margin-bottom: 0.7rem; }
+    .admin-stat-val {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 800;
+      color: var(--green); line-height: 1;
+    }
+    .admin-stat-lbl { color: var(--muted); font-size: 0.78rem; margin-top: 0.3rem; }
+    .admin-stat-sub { color: var(--green); font-size: 0.72rem; margin-top: 0.2rem; }
+
+    /* Panels */
+    .admin-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    .admin-panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg); padding: 1.5rem;
+    }
+    .admin-panel-title {
+      font-family: var(--font-display); font-size: 0.9rem;
+      font-weight: 700; margin-bottom: 1.2rem;
+      display: flex; align-items: center;
+      justify-content: space-between;
+    }
+    .panel-badge {
+      background: var(--green-dim); color: var(--green);
+      font-size: 0.65rem; font-weight: 700;
+      padding: 0.2rem 0.6rem; border-radius: 50px;
+      border: 1px solid var(--card-border);
+    }
+
+    /* Users table */
+    .users-table { width: 100%; border-collapse: collapse; }
+    .users-table th {
+      font-size: 0.68rem; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted);
+      padding: 0 0 0.8rem; text-align: left; font-weight: 600;
+    }
+    .users-table td {
+      padding: 0.7rem 0;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.82rem; vertical-align: middle;
+    }
+    .user-info { display: flex; align-items: center; gap: 0.6rem; }
+    .user-avatar-sm {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--green-dim); border: 1px solid var(--card-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0;
+    }
+    .user-name-sm { font-weight: 600; font-size: 0.82rem; }
+    .user-email-sm { color: var(--muted); font-size: 0.72rem; }
+    .role-badge {
+      display: inline-flex; align-items: center;
+      padding: 0.2rem 0.6rem; border-radius: 50px;
+      font-size: 0.68rem; font-weight: 700;
+    }
+    .role-admin { background: rgba(0,255,136,0.12); color: var(--green); border: 1px solid rgba(0,255,136,0.2); }
+    .role-user  { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid rgba(255,255,255,0.1); }
+    .action-btns { display: flex; gap: 0.4rem; }
+    .btn-sm {
+      padding: 0.3rem 0.7rem; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--card-border);
+      transition: var(--transition); font-family: var(--font-body);
+      background: none; color: var(--muted);
+    }
+    .btn-sm:hover { border-color: var(--green); color: var(--green); }
+    .btn-sm.danger:hover { border-color: var(--danger); color: var(--danger); }
+    .btn-sm.promote { background: var(--green-dim); color: var(--green); border-color: var(--card-border); }
+
+    /* Logs */
+    .log-list { display: flex; flex-direction: column; gap: 0.7rem; max-height: 320px; overflow-y: auto; }
+    .log-item {
+      display: flex; align-items: center; gap: 0.8rem;
+      padding: 0.7rem; border-radius: var(--radius-sm);
+      background: rgba(0,0,0,0.2); font-size: 0.78rem;
+    }
+    .log-type {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; flex-shrink: 0;
+    }
+    .log-info { flex: 1; }
+    .log-info strong { color: var(--white); display: block; }
+    .log-info span { color: var(--muted); font-size: 0.7rem; }
+    .log-time { color: var(--muted2); font-size: 0.68rem; }
+
+    /* Full width table section */
+    .admin-full { margin-bottom: 2rem; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .admin-main { margin-left: 0; }
+      .admin-stats { grid-template-columns: 1fr 1fr; }
+      .admin-panels { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 500px) {
+      .admin-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div id="toast" role="alert">
+  <span class="toast-icon"></span>
+  <span class="toast-text"></span>
+</div>
+
+<div class="admin-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-logo">
+        🌿 <span><span style="color:var(--green)">Nova</span> Admin</span>
+        <span class="admin-badge">ADMIN</span>
+      </div>
+      <div class="sidebar-user">
+        <div class="sidebar-user-name" id="sb-name">Loading...</div>
+        <div class="sidebar-user-role">⚡ Administrator</div>
+        <div style="color:var(--muted);font-size:.68rem;margin-top:.2rem" id="sb-email">-</div>
+      </div>
+      <ul class="sidebar-nav">
+        <li class="active"><a href="#overview" onclick="showSection('overview')">📊 Overview</a></li>
+        <li><a href="#users" onclick="showSection('users')">👥 Users</a></li>
+        <li><a href="#bins" onclick="showSection('bins')">🗑️ Bins</a></li>
+        <li><a href="#logs" onclick="showSection('logs')">📋 Waste Logs</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-logout">
+      <button onclick="Auth.logout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="admin-main">
+
+    <!-- OVERVIEW SECTION -->
+    <div id="section-overview">
+      <div class="admin-topbar">
+        <div>
+          <h1>Admin Overview 📊</h1>
+          <span id="admin-date">Loading...</span>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn-ghost" onclick="loadAllData()">🔄 Refresh</button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="admin-stats">
+        <div class="admin-stat-card fade-up">
+          <div class="admin-stat-icon">👥</div>
+          <div class="admin-stat-val" id="stat-users">-</div>
+          <div class="admin-stat-lbl">Total Users</div>
+          <div class="admin-stat-sub" id="stat-new-users">+0 this week</div>
+        </div>
+        <div class="admin-stat-card fade-up fade-delay-1">
+          <div class="admin-stat-icon">🗑️</div>
+          <div class="admin-stat-val" id="stat-bins">-</div>
+          <div class="admin-stat-lbl">Total Bins</div>
+          <div class="admin-stat-sub">Across all users</div>
+        </div>
+        <div class="admin-stat-card fade-up fade-delay-2">
+          <div class="admin-stat-icon">♻️</div>
+          <div class="admin-stat-val" id="stat-logs">-</div>
+          <div class="admin-stat-lbl">Waste Events</div>
+          <div class="admin-stat-sub">Total classified</div>
+        </div>
+        <div class="admin-stat-card fade-up fade-delay-3">
+          <div class="admin-stat-icon">🛡️</div>
+          <div class="admin-stat-val" id="stat-admins">-</div>
+          <div class="admin-stat-lbl">Admins</div>
+          <div class="admin-stat-sub">System admins</div>
+        </div>
+      </div>
+
+      <!-- Chart + Recent Users -->
+      <div class="admin-panels">
+        <div class="admin-panel fade-up">
+          <div class="admin-panel-title">
+            ♻️ Waste Composition
+            <span class="panel-badge">LIVE</span>
+          </div>
+          <div style="height:220px;display:flex;align-items:center;justify-content:center">
+            <canvas id="adminWasteChart"></canvas>
+          </div>
+        </div>
+        <div class="admin-panel fade-up fade-delay-1">
+          <div class="admin-panel-title">
+            🕐 Recent Waste Logs
+            <span class="panel-badge" id="logs-count">0</span>
+          </div>
+          <div class="log-list" id="recent-logs">
+            <div style="color:var(--muted);font-size:.82rem;text-align:center;padding:2rem">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS SECTION -->
+    <div id="section-users" style="display:none">
+      <div class="admin-topbar">
+        <div>
+          <h1>User Management 👥</h1>
+          <span>Manage all registered users and their roles</span>
+        </div>
+        <button class="btn-ghost" onclick="loadUsers()">🔄 Refresh</button>
+      </div>
+      <div class="admin-panel admin-full">
+        <div class="admin-panel-title">
+          All Users
+          <span class="panel-badge" id="users-count">0 users</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:2rem">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BINS SECTION -->
+    <div id="section-bins" style="display:none">
+      <div class="admin-topbar">
+        <div>
+          <h1>Bin Management 🗑️</h1>
+          <span>Monitor all bins across all users</span>
+        </div>
+        <button class="btn-ghost" onclick="loadBins()">🔄 Refresh</button>
+      </div>
+      <div class="admin-panel admin-full">
+        <div class="admin-panel-title">
+          All Bins
+          <span class="panel-badge" id="bins-count">0 bins</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Bin Name</th>
+                <th>Owner</th>
+                <th>Location</th>
+                <th>Total Sorted</th>
+                <th>Eco Score</th>
+                <th>Last Active</th>
+              </tr>
+            </thead>
+            <tbody id="bins-tbody">
+              <tr><td colspan="6" style="color:var(--muted);text-align:center;padding:2rem">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS SECTION -->
+    <div id="section-logs" style="display:none">
+      <div class="admin-topbar">
+        <div>
+          <h1>Waste Logs 📋</h1>
+          <span>All waste classification events</span>
+        </div>
+        <button class="btn-ghost" onclick="loadLogs()">🔄 Refresh</button>
+      </div>
+      <div class="admin-panel admin-full">
+        <div class="admin-panel-title">
+          Recent Events (Last 50)
+          <span class="panel-badge" id="all-logs-count">0</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>User</th>
+                <th>Bin</th>
+                <th>Confidence</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody">
+              <tr><td colspan="5" style="color:var(--muted);text-align:center;padding:2rem">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script>
+  // ── Auth Guard ──
+  if (!Auth.requireAdmin()) { /* redirected */ }
+
+  // ── Populate sidebar ──
+  const session = Auth.getSession();
+  if (session) {
+    document.getElementById('sb-name').textContent  = session.name;
+    document.getElementById('sb-email').textContent = session.email;
+  }
+
+  // ── Date ──
+  document.getElementById('admin-date').textContent =
+    new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  // ── Section switcher ──
+  function showSection(name) {
+    ['overview','users','bins','logs'].forEach(s => {
+      document.getElementById(`section-${s}`).style.display = s === name ? '' : 'none';
+    });
+    document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+    const activeLink = document.querySelector(`.sidebar-nav a[href="#${name}"]`);
+    if (activeLink) activeLink.closest('li').classList.add('active');
+
+    // Load data for section
+    if (name === 'users') loadUsers();
+    if (name === 'bins')  loadBins();
+    if (name === 'logs')  loadLogs();
+  }
+
+  // ── Waste type config ──
+  const typeConfig = {
+    plastic: { emoji: '🔵', color: 'rgba(59,130,246,0.18)' },
+    organic: { emoji: '🟢', color: 'rgba(34,197,94,0.18)' },
+    metal:   { emoji: '🟡', color: 'rgba(245,158,11,0.18)' },
+    paper:   { emoji: '🟣', color: 'rgba(139,92,246,0.18)' },
+    ewaste:  { emoji: '🔴', color: 'rgba(239,68,68,0.18)' }
+  };
+
+  // ── Load Stats ──
+  async function loadStats() {
+    const data = await Auth.apiCall('/admin/stats');
+    if (!data.success) return;
+    const s = data.stats;
+    document.getElementById('stat-users').textContent    = s.totalUsers;
+    document.getElementById('stat-bins').textContent     = s.totalBins;
+    document.getElementById('stat-logs').textContent     = s.totalLogs;
+    document.getElementById('stat-admins').textContent   = s.adminCount;
+    document.getElementById('stat-new-users').textContent = `+${s.newUsers} this week`;
+
+    // Pie chart
+    if (s.composition.length > 0) {
+      const ctx = document.getElementById('adminWasteChart')?.getContext('2d');
+      if (ctx) {
+        new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: s.composition.map(c => c._id),
+            datasets: [{
+              data: s.composition.map(c => c.count),
+              backgroundColor: ['rgba(59,130,246,0.82)','rgba(34,197,94,0.82)','rgba(245,158,11,0.82)','rgba(139,92,246,0.82)','rgba(239,68,68,0.82)'],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: true, cutout: '65%',
+            plugins: {
+              legend: { position: 'right', labels: { color: 'rgba(255,255,255,0.65)', font: { size: 10 }, padding: 10, boxWidth: 10 } }
+            }
+          }
+        });
+      }
+    } else {
+      document.getElementById('adminWasteChart').closest('div').innerHTML =
+        '<p style="color:var(--muted);font-size:.85rem;text-align:center">No waste data yet</p>';
+    }
+  }
+
+  // ── Load Logs ──
+  async function loadLogs() {
+    const data = await Auth.apiCall('/admin/logs');
+    if (!data.success) return;
+
+    // Recent logs panel on overview
+    const recentEl = document.getElementById('recent-logs');
+    const logsCount = document.getElementById('logs-count');
+    if (logsCount) logsCount.textContent = data.logs.length;
+
+    if (recentEl) {
+      recentEl.innerHTML = data.logs.slice(0, 8).map(log => {
+        const cfg  = typeConfig[log.wasteType] || { emoji: '⬜', color: 'rgba(255,255,255,0.08)' };
+        const time = new Date(log.detectedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="log-item">
+            <div class="log-type" style="background:${cfg.color}">${cfg.emoji}</div>
+            <div class="log-info">
+              <strong>${log.wasteType.charAt(0).toUpperCase() + log.wasteType.slice(1)}</strong>
+              <span>${log.user?.name || 'Unknown'} · ${log.bin?.name || 'Unknown bin'}</span>
+            </div>
+            <div class="log-time">${time}</div>
+          </div>`;
+      }).join('') || '<p style="color:var(--muted);text-align:center;padding:1rem">No logs yet</p>';
+    }
+
+    // Full logs table
+    const tbody = document.getElementById('logs-tbody');
+    const allLogsCount = document.getElementById('all-logs-count');
+    if (allLogsCount) allLogsCount.textContent = data.logs.length;
+    if (tbody) {
+      tbody.innerHTML = data.logs.map(log => {
+        const cfg  = typeConfig[log.wasteType] || { emoji: '⬜', color: '' };
+        const time = new Date(log.detectedAt).toLocaleString('en-IN');
+        return `
+          <tr>
+            <td><span style="display:flex;align-items:center;gap:.4rem">${cfg.emoji} ${log.wasteType}</span></td>
+            <td style="color:var(--muted)">${log.user?.name || '-'}</td>
+            <td style="color:var(--muted)">${log.bin?.name || '-'}</td>
+            <td style="color:var(--green)">${log.confidence ? log.confidence + '%' : '-'}</td>
+            <td style="color:var(--muted);font-size:.72rem">${time}</td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:2rem">No logs yet</td></tr>';
+    }
+  }
+
+  // ── Load Users ──
+  async function loadUsers() {
+    const data = await Auth.apiCall('/admin/users');
+    if (!data.success) return;
+    const tbody = document.getElementById('users-tbody');
+    const count = document.getElementById('users-count');
+    if (count) count.textContent = `${data.users.length} users`;
+    if (!tbody) return;
+
+    tbody.innerHTML = data.users.map(u => {
+      const joined = new Date(u.createdAt).toLocaleDateString('en-IN');
+      const isMe   = u._id === session?.id;
+      return `
+        <tr>
+          <td>
+            <div class="user-info">
+              <div class="user-avatar-sm">${u.avatar || '👤'}</div>
+              <div>
+                <div class="user-name-sm">${u.name} ${isMe ? '<span style="color:var(--green);font-size:.65rem">(you)</span>' : ''}</div>
+                <div class="user-email-sm">${u.email}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+          <td style="color:var(--muted);font-size:.78rem">${joined}</td>
+          <td>
+            <div class="action-btns">
+              ${!isMe ? `
+                <button class="btn-sm promote" onclick="changeRole('${u._id}', '${u.role === 'admin' ? 'user' : 'admin'}')">
+                  ${u.role === 'admin' ? '👤 Make User' : '🛡️ Make Admin'}
+                </button>
+                <button class="btn-sm danger" onclick="deleteUser('${u._id}', '${u.name}')">🗑️ Delete</button>
+              ` : '<span style="color:var(--muted);font-size:.72rem">—</span>'}
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  // ── Load Bins ──
+  async function loadBins() {
+    const data = await Auth.apiCall('/admin/bins');
+    if (!data.success) return;
+    const tbody = document.getElementById('bins-tbody');
+    const count = document.getElementById('bins-count');
+    if (count) count.textContent = `${data.bins.length} bins`;
+    if (!tbody) return;
+
+    tbody.innerHTML = data.bins.map(b => {
+      const lastActive = new Date(b.lastActivity).toLocaleDateString('en-IN');
+      return `
+        <tr>
+          <td style="font-weight:600">${b.name}</td>
+          <td>
+            <div style="font-size:.8rem">${b.owner?.name || '-'}</div>
+            <div style="color:var(--muted);font-size:.7rem">${b.owner?.email || '-'}</div>
+          </td>
+          <td style="color:var(--muted)">${b.location}</td>
+          <td style="color:var(--green);font-weight:700">${b.totalSorted}</td>
+          <td><span class="role-badge role-admin">${b.ecoScore}</span></td>
+          <td style="color:var(--muted);font-size:.75rem">${lastActive}</td>
+        </tr>`;
+    }).join('') || '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:2rem">No bins yet</td></tr>';
+  }
+
+  // ── Change Role ──
+  async function changeRole(userId, newRole) {
+    if (!confirm(`Change this user's role to "${newRole}"?`)) return;
+    const data = await Auth.apiCall(`/admin/users/${userId}/role`, {
+      method: 'PUT',
+      body: JSON.stringify({ role: newRole })
+    });
+    if (data.success) {
+      showToast(`Role changed to ${newRole} ✅`, 'success');
+      loadUsers();
+    } else {
+      showToast(data.message, 'error');
+    }
+  }
+
+  // ── Delete User ──
+  async function deleteUser(userId, name) {
+    if (!confirm(`Delete user "${name}" and all their data? This cannot be undone.`)) return;
+    const data = await Auth.apiCall(`/admin/users/${userId}`, { method: 'DELETE' });
+    if (data.success) {
+      showToast(`User "${name}" deleted ✅`, 'success');
+      loadUsers();
+      loadStats();
+    } else {
+      showToast(data.message, 'error');
+    }
+  }
+
+  // ── Load all data ──
+  async function loadAllData() {
+    await Promise.all([loadStats(), loadLogs()]);
+    showToast('Dashboard refreshed ✅', 'success', 2000);
+  }
+
+  // ── Init ──
+  document.addEventListener('DOMContentLoaded', () => {
+    loadAllData();
+  });
+</script>
+</body>
+</html>

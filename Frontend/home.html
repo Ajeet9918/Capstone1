@@ -587,7 +587,7 @@
 <script src="app.js"></script>
 <script>
   /* ── Auth guard — runs before anything ── */
-  if (!Auth.requireAuth()) { /* redirected */ }
+  if (!Auth.requireUser()) { /* redirected */ }
 
   /* ── Populate user info ── */
   document.addEventListener('DOMContentLoaded', () => {

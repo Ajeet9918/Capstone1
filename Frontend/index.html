@@ -286,6 +286,25 @@
             <div class="input-hint" id="signup-pw-hint"></div>
           </div>
 
+          <!-- ✅ Admin code field — added below password -->
+          <div class="form-group" id="admin-code-group" style="display:none">
+            <label for="admin-code">Admin Secret Code</label>
+            <div class="password-wrap">
+              <input type="password" id="admin-code" placeholder="Enter admin code (optional)" />
+              <button class="pw-toggle" type="button" onclick="togglePw('admin-code', this)"
+                aria-label="Show code">👁</button>
+            </div>
+            <div style="color:var(--green);font-size:.72rem;margin-top:.3rem">
+              🛡️ Only for administrators
+            </div>
+          </div>
+
+          <p style="font-size:.75rem;color:var(--muted);margin-bottom:.8rem;text-align:right">
+            Are you an admin?
+            <a href="#" style="color:var(--green);font-weight:600" onclick="toggleAdminCode(); return false;">Enter
+              secret code →</a>
+          </p>
+
           <button class="btn-login" id="signup-btn" type="button" onclick="handleSignup()">
             <span class="btn-text">Create Account</span>
             <div class="spinner"></div>
@@ -293,8 +312,9 @@
 
           <div class="divider">or continue with</div>
 
-          <div id="g_id_onload" data-client_id="142997599007-09kdbl8a2nhcelpvaca1dunju3aa7tji.apps.googleusercontent.com" data-callback="handleGoogleCallback"
-            data-auto_prompt="false">
+          <div id="g_id_onload"
+            data-client_id="142997599007-09kdbl8a2nhcelpvaca1dunju3aa7tji.apps.googleusercontent.com"
+            data-callback="handleGoogleCallback" data-auto_prompt="false">
           </div>
           <div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_black"
             data-text="continue_with" data-shape="pill" data-logo_alignment="left" data-width="340">
@@ -401,6 +421,12 @@
         seg.style.background = i <= score ? colors[score - 1] : 'rgba(255,255,255,0.08)';
       }
     }
+    // Admin toggle helper
+    function toggleAdminCode() {
+      const group = document.getElementById('admin-code-group');
+      const isHidden = group.style.display === 'none';
+      group.style.display = isHidden ? '' : 'none';
+    }
 
     /* ── Field validation helpers ── */
     function setError(inputId, hintId, message) {
@@ -446,7 +472,7 @@
 
       if (result.success) {
         showToast(`Welcome back, ${result.user.name}! 🌿`, 'success');
-        setTimeout(() => { window.location.href = 'home.html'; }, 800);
+        setTimeout(() => { Auth.redirectByRole(); }, 800);
       } else {
         showToast(result.message || 'Login failed', 'error');
         setError('login-password', 'login-pw-hint', result.message);
@@ -480,7 +506,8 @@
       btn.classList.add('loading');
       btn.disabled = true;
 
-      const result = await Auth.signup(name, email, pw);
+      const adminCode = document.getElementById('admin-code')?.value || '';
+      const result = await Auth.signup(name, email, pw, adminCode);
       btn.classList.remove('loading');
       btn.disabled = false;
 
@@ -488,7 +515,7 @@
 
       if (result.success) {
         showToast(`Welcome, ${result.user.name}! Account created 🌱`, 'success');
-        setTimeout(() => { window.location.href = 'home.html'; }, 800);
+        setTimeout(() => { Auth.redirectByRole(); }, 800);
       } else {
         showToast(result.message || 'Signup failed', 'error');
         setError('signup-email', 'signup-email-hint', result.message);

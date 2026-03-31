@@ -1,8 +1,8 @@
 const { OAuth2Client } = require('google-auth-library');
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 const User = require('../models/User.model');
-const Bin  = require('../models/Bin.model');
-const jwt  = require('jsonwebtoken');
+const Bin = require('../models/Bin.model');
+const jwt = require('jsonwebtoken');
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -30,8 +30,13 @@ const register = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email already registered.' });
     }
 
-    console.log('✅ Creating user...');
-    const user = await User.create({ name, email, password });
+    console.log('✅ Checking if first user...');
+    const adminCode = process.env.ADMIN_SECRET_CODE;
+    const providedCode = req.body.adminCode || '';
+    const role = (providedCode && providedCode === adminCode) ? 'admin' : 'user';
+
+    console.log(`✅ Assigning role: ${role}`);
+    const user = await User.create({ name, email, password, role });
     console.log('✅ User created:', user._id);
 
     console.log('✅ Creating default bin...');
@@ -45,7 +50,7 @@ const register = async (req, res) => {
     res.status(201).json({
       success: true,
       token,
-      user: { id: user._id, name: user.name, email: user.email, avatar: user.avatar }
+      user: { id: user._id, name: user.name, email: user.email, avatar: user.avatar, role: user.role }
     });
 
   } catch (err) {
@@ -88,7 +93,7 @@ const login = async (req, res) => {
     res.json({
       success: true,
       token,
-      user: { id: user._id, name: user.name, email: user.email, avatar: user.avatar }
+      user: { id: user._id, name: user.name, email: user.email, avatar: user.avatar, role: user.role }
     });
 
   } catch (err) {
@@ -160,4 +165,4 @@ const googleLogin = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getMe , googleLogin };
+module.exports = { register, login, getMe, googleLogin };
